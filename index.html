@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Guru AI</title>
+<style>
+body{font-family:Arial;background:#f0f4ff;margin:0;padding:18px;color:#222}
+.box{background:white;padding:18px;border-radius:18px;box-shadow:0 2px 10px #ddd}
+h1{text-align:center;color:#3156d3}
+textarea{width:100%;height:120px;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:12px;font-size:18px}
+button{background:#3156d3;color:white;padding:12px;border:0;border-radius:10px;margin:5px;font-size:16px}
+#result{margin-top:15px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>📘 English Guru AI</h1>
+<p>English वाक्य लिखें:</p>
+<textarea id="sentence" placeholder="Write an English sentence here..."></textarea>
+<br>
+<button onclick="translateText()">Hindi अर्थ बताएं</button>
+<button onclick="speak()">🔊 सुनें</button>
+<br>
+<button onclick="document.getElementById('photo').click()">📷 फोटो से पढ़ें</button>
+<input type="file" id="photo" accept="image/*" style="display:none" onchange="readPhoto(event)">
+<div id="result"></div>
+</div>
+<script>
+async function translateOne(text){
+ const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair=en|hi";
+ const r=await fetch(url);
+ const d=await r.json();
+ return d.responseData.translatedText;
+}
+async function translateText(){
+ const text=document.getElementById('sentence').value.trim();
+ const out=document.getElementById('result');
+ if(!text){out.innerHTML="पहले English वाक्य लिखें";return;}
+ out.innerHTML="अनुवाद हो रहा है...";
+ try{
+  const meaning=await translateOne(text);
+  const words=text.match(/[a-zA-Z']+/g)||[];
+  let details=[];
+  for(const w of words){
+   try{details.push(w+" = "+await translateOne(w));}
+   catch(e){details.push(w);}
+  }
+  out.innerHTML="<h3>Hindi अर्थ:</h3>"+meaning+
+  "<h3>शब्दों के अर्थ:</h3>"+details.join("<br>");
+ }catch(e){out.innerHTML="अनुवाद नहीं हो पाया। इंटरनेट चेक करें और फिर कोशिश करें।";}
+}
+function speak(){
+ const t=document.getElementById('sentence').value;
+ if(!t)return;
+ const s=new SpeechSynthesisUtterance(t);
+ s.lang="en-US";
+ speechSynthesis.speak(s);
+}
+async function readPhoto(e){
+ const f=e.target.files[0];
+ if(!f)return;
+ const out=document.getElementById('result');
+ out.innerHTML="फोटो पढ़ी जा रही है, कृपया प्रतीक्षा करें...";
+ try{
+  const x=await Tesseract.recognize(f,'eng');
+  document.getElementById('sentence').value=x.data.text;
+  out.innerHTML="फोटो से English पढ़ ली गई। अब Hindi अर्थ बताएं बटन दबाएं।";
+ }catch(err){out.innerHTML="फोटो पढ़ने में समस्या हुई।";}
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</body>
+</html>

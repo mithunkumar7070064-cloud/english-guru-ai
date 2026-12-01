@@ -81,7 +81,15 @@ let html="";
 for(let w of list){
 let x=words[w.toLowerCase()];
 if(x)html+=w+" = "+x[0]+" = "+x[1]+"<br>";
-else html+=w+" = शब्दार्थ उपलब्ध नहीं<br>";
+else {
+ try {
+  let r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(w)+"&langpair=en|hi");
+  let d=await r.json();
+  html+=w+" = "+d.responseData.translatedText+"<br>";
+ } catch(e) {
+  html+=w+" = अर्थ नहीं मिल पाया<br>";
+ }
+  }
 }
 out.innerHTML="<h3>वाक्य का हिंदी अर्थ:</h3>"+meaning+
 "<h3>शब्द और उच्चारण:</h3>"+html;

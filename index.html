@@ -96,31 +96,36 @@ out.innerHTML="<h3>वाक्य का हिंदी अर्थ:</h3>"+me
 }catch(e){out.innerHTML="इंटरनेट जाँचें और दोबारा कोशिश करें";}
 }
 function speak(){
+let t=document.getElementById('sentence').value.trim();
+if(t){
+let s=new SpeechSynthesisUtterance(t);
+s.lang="en-US";
+speechSynthesis.speak(s);
+}
+}
+
 function grammar(){
 let t=document.getElementById('sentence').value.trim();
 let out=document.getElementById('result');
+
 if(!t){
 out.innerHTML="पहले English वाक्य लिखें।";
 return;
 }
-let w=t.split(/\s+/);
-let first=w[0].toLowerCase();
-let explanation="";
+
+let first=t.split(/\s+/)[0].toLowerCase();
+let explanation="इस वाक्य में Subject, Verb और बाकी शब्दों को पहचानें।";
+
 if(first==="i"){
-explanation="इस वाक्य में I का अर्थ मैं है। I के साथ am का प्रयोग अक्सर होता है।";
+explanation="I का अर्थ मैं है। I के साथ am का प्रयोग होता है।";
 }else if(first==="he"||first==="she"||first==="it"){
-explanation="इस वाक्य में He/She/It के साथ Present tense में is का प्रयोग अक्सर होता है।";
+explanation="He, She और It के साथ is का प्रयोग होता है।";
 }else if(first==="you"||first==="we"||first==="they"){
-explanation="इस वाक्य में You/We/They के साथ are का प्रयोग अक्सर होता है।";
-}else{
-explanation="इस वाक्य का Grammar समझने के लिए वाक्य के Subject, Verb और बाकी शब्दों को पहचानें।";
+explanation="You, We और They के साथ are का प्रयोग होता है।";
 }
+
 out.innerHTML+="<h3>📚 Grammar समझें:</h3>"+explanation;
   }
-  
-let t=document.getElementById('sentence').value;
-if(t){let s=new SpeechSynthesisUtterance(t);s.lang="en-US";speechSynthesis.speak(s);}
-}
 async function readPhoto(e){
 let f=e.target.files[0];
 if(!f)return;

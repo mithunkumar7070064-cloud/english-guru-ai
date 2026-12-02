@@ -80,7 +80,7 @@ let list=t.match(/[a-zA-Z']+/g)||[];
 let html="";
 for(let w of list){
 let x=words[w.toLowerCase()];
-if(x)html+=w+" = "+x[0]+" = "+x[1]+"<br>";
+if(x)html+=w+" ("+x[0]+" – "+x[1]+") ";
 else {
  try {
   let r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(w)+"&langpair=en|hi");
